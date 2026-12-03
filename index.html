@@ -117,9 +117,9 @@ input{
 
 <label>退勤時間（1500→15:00）</label>
 <input
-    type="tel"
+    type="text"
     id="endTime"
-    maxlength="4"
+    maxlength="5"
     placeholder="1500"
     oninput="formatAndCalculate()">
 
@@ -171,7 +171,7 @@ function setCurrentTime(){
     calculate();
 }
 
-function formatAndCalculate(){
+  function formatAndCalculate(){
 
     let value =
         document.getElementById("endTime").value;
@@ -193,7 +193,9 @@ function formatAndCalculate(){
         if(hh <= 23 && mm <= 59){
 
             document.getElementById("endTime").value =
-                value;
+                value.substring(0,2) +
+                ":" +
+                value.substring(2,4);
 
             calculate();
 
@@ -205,6 +207,8 @@ function formatAndCalculate(){
             document.getElementById("breaktime").innerHTML =
                 "";
         }
+    }
+}  
 
     }else{
 
@@ -243,7 +247,8 @@ function calculate(){
         return;
     }
 
-    if(end.length !== 4){
+    if(end.length !== 5)
+    {
 
         document.getElementById("worktime").innerHTML =
             '<span class="error">退勤時間は1500のように4桁で入力してください</span>';
@@ -264,7 +269,7 @@ function calculate(){
         parseInt(end.substring(0,2));
 
     const em =
-        parseInt(end.substring(2,4));
+        parseInt(end.substring(3,5));
 
     if(
         isNaN(eh) ||
