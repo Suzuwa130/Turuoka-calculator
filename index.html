@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>勤怠時間計算アプリ</title>
+<title>鶴岡 勤怠時間計算</title>
 
 <style>
 body{
@@ -25,25 +25,24 @@ body{
 h1{
     text-align:center;
     color:#0078d4;
+    margin-bottom:20px;
 }
 
 .role-buttons{
     display:flex;
+    flex-direction:column;
     gap:10px;
     margin-bottom:20px;
 }
 
-.role-buttons button{
-    flex:1;
-}
-
 button{
+    width:100%;
     padding:14px;
     border:none;
-    border-radius:8px;
     background:#0078d4;
     color:white;
-    font-size:16px;
+    font-size:18px;
+    border-radius:8px;
     cursor:pointer;
 }
 
@@ -60,18 +59,18 @@ label{
 input{
     width:100%;
     padding:12px;
-    font-size:18px;
+    font-size:20px;
     box-sizing:border-box;
     margin-top:5px;
 }
 
 .result{
-    margin-top:25px;
     text-align:center;
+    margin-top:30px;
 }
 
 .worktime{
-    font-size:40px;
+    font-size:42px;
     font-weight:bold;
     color:#0078d4;
 }
@@ -79,54 +78,61 @@ input{
 .breaktime{
     margin-top:10px;
     font-size:22px;
-    color:#444;
+    color:#555;
 }
 </style>
 </head>
-
 <body>
 
 <div class="container">
 
-<h1>勤怠時間計算</h1>
+<h1>鶴岡</h1>
 
 <div class="role-buttons">
-<button onclick="setRole('toban')">当番</button>
-<button onclick="setRole('sub')">サブ</button>
-<button onclick="setRole('normal')">通常</button>
+    <button onclick="setRole('toban')">当番</button>
+    <button onclick="setRole('sub')">サブ</button>
+    <button onclick="setRole('normal')">通常</button>
+    <button onclick="setCurrentTime()">現在時刻</button>
 </div>
 
 <label>出勤時間</label>
 <input type="text" id="startTime" readonly>
 
-<button onclick="setCurrentTime()" style="margin-top:10px;">
-はじめる（現在時刻）
-</button>
-
-<label>退勤時間（例：1500）</label>
-<input type="text" id="endTime" maxlength="4" placeholder="1500">
-
-<button onclick="calculate()" style="margin-top:20px;">
-計算する
-</button>
+<label>退勤時間（1500 と入力）</label>
+<input
+    type="text"
+    id="endTime"
+    maxlength="5"
+    placeholder="1500"
+    oninput="formatTime()">
 
 <div class="result">
-<div class="worktime" id="worktime">--:--</div>
-<div class="breaktime" id="breaktime"></div>
+    <div class="worktime" id="worktime">--時間--分</div>
+    <div class="breaktime" id="breaktime"></div>
 </div>
 
 </div>
 
 <script>
+
 function setRole(role){
 
     let start="";
 
-    if(role==="toban") start="08:30";
-    if(role==="sub") start="08:45";
-    if(role==="normal") start="09:15";
+    if(role==="toban"){
+        start="08:30";
+    }
+
+    if(role==="sub"){
+        start="08:45";
+    }
+
+    if(role==="normal"){
+        start="09:15";
+    }
 
     document.getElementById("startTime").value=start;
+    calculate();
 }
 
 function setCurrentTime(){
@@ -138,15 +144,38 @@ function setCurrentTime(){
 
     document.getElementById("startTime").value=
         hh + ":" + mm;
+
+    calculate();
+}
+
+function formatTime(){
+
+    let value=document.getElementById("endTime").value;
+
+    value=value.replace(/[^0-9]/g,"");
+
+    if(value.length===4){
+
+        value=
+            value.substring(0,2)
+            + ":"
+            + value.substring(2,4);
+
+        document.getElementById("endTime").value=value;
+
+        calculate();
+    }
 }
 
 function calculate(){
 
-    const start=document.getElementById("startTime").value;
-    const end=document.getElementById("endTime").value;
+    const start=
+        document.getElementById("startTime").value;
 
-    if(!start || end.length!==4){
-        alert("出勤時間と退勤時間を入力してください");
+    const end=
+        document.getElementById("endTime").value;
+
+    if(!start || end.length!==5){
         return;
     }
 
@@ -154,13 +183,13 @@ function calculate(){
     const sm=parseInt(start.substring(3,5));
 
     const eh=parseInt(end.substring(0,2));
-    const em=parseInt(end.substring(2,4));
+    const em=parseInt(end.substring(3,5));
 
     let startMin=sh*60+sm;
     let endMin=eh*60+em;
 
     if(endMin<startMin){
-        endMin+=1440;
+        endMin+=24*60;
     }
 
     let total=endMin-startMin;
@@ -173,17 +202,19 @@ function calculate(){
         breakMin=45;
     }
 
-    const work=total-breakMin;
+    const workMin=total-breakMin;
 
-    const hour=Math.floor(work/60);
-    const minute=work%60;
+    const hour=Math.floor(workMin/60);
+    const minute=workMin%60;
 
     document.getElementById("worktime").innerHTML=
-        hour+"時間"+String(minute).padStart(2,"0")+"分";
+        hour + "時間" +
+        String(minute).padStart(2,"0") + "分";
 
     document.getElementById("breaktime").innerHTML=
-        "休憩 "+breakMin+"分 控除済";
+        "休憩 " + breakMin + "分 控除済";
 }
+
 </script>
 
 </body>
