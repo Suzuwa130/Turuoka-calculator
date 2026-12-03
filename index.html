@@ -2,10 +2,189 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<title>テスト</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>勤怠時間計算アプリ</title>
+
+<style>
+body{
+    font-family:sans-serif;
+    background:#f5f5f5;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:500px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+h1{
+    text-align:center;
+    color:#0078d4;
+}
+
+.role-buttons{
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+.role-buttons button{
+    flex:1;
+}
+
+button{
+    padding:14px;
+    border:none;
+    border-radius:8px;
+    background:#0078d4;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#005ea6;
+}
+
+label{
+    display:block;
+    margin-top:15px;
+    font-weight:bold;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    font-size:18px;
+    box-sizing:border-box;
+    margin-top:5px;
+}
+
+.result{
+    margin-top:25px;
+    text-align:center;
+}
+
+.worktime{
+    font-size:40px;
+    font-weight:bold;
+    color:#0078d4;
+}
+
+.breaktime{
+    margin-top:10px;
+    font-size:22px;
+    color:#444;
+}
+</style>
 </head>
+
 <body>
-<h1>GitHub Pages 成功！</h1>
-<p>勤怠アプリ準備中</p>
+
+<div class="container">
+
+<h1>勤怠時間計算</h1>
+
+<div class="role-buttons">
+<button onclick="setRole('toban')">当番</button>
+<button onclick="setRole('sub')">サブ</button>
+<button onclick="setRole('normal')">通常</button>
+</div>
+
+<label>出勤時間</label>
+<input type="text" id="startTime" readonly>
+
+<button onclick="setCurrentTime()" style="margin-top:10px;">
+はじめる（現在時刻）
+</button>
+
+<label>退勤時間（例：1500）</label>
+<input type="text" id="endTime" maxlength="4" placeholder="1500">
+
+<button onclick="calculate()" style="margin-top:20px;">
+計算する
+</button>
+
+<div class="result">
+<div class="worktime" id="worktime">--:--</div>
+<div class="breaktime" id="breaktime"></div>
+</div>
+
+</div>
+
+<script>
+function setRole(role){
+
+    let start="";
+
+    if(role==="toban") start="08:30";
+    if(role==="sub") start="08:45";
+    if(role==="normal") start="09:15";
+
+    document.getElementById("startTime").value=start;
+}
+
+function setCurrentTime(){
+
+    const now=new Date();
+
+    const hh=String(now.getHours()).padStart(2,"0");
+    const mm=String(now.getMinutes()).padStart(2,"0");
+
+    document.getElementById("startTime").value=
+        hh + ":" + mm;
+}
+
+function calculate(){
+
+    const start=document.getElementById("startTime").value;
+    const end=document.getElementById("endTime").value;
+
+    if(!start || end.length!==4){
+        alert("出勤時間と退勤時間を入力してください");
+        return;
+    }
+
+    const sh=parseInt(start.substring(0,2));
+    const sm=parseInt(start.substring(3,5));
+
+    const eh=parseInt(end.substring(0,2));
+    const em=parseInt(end.substring(2,4));
+
+    let startMin=sh*60+sm;
+    let endMin=eh*60+em;
+
+    if(endMin<startMin){
+        endMin+=1440;
+    }
+
+    let total=endMin-startMin;
+
+    let breakMin=0;
+
+    if(total>480){
+        breakMin=60;
+    }else if(total>360){
+        breakMin=45;
+    }
+
+    const work=total-breakMin;
+
+    const hour=Math.floor(work/60);
+    const minute=work%60;
+
+    document.getElementById("worktime").innerHTML=
+        hour+"時間"+String(minute).padStart(2,"0")+"分";
+
+    document.getElementById("breaktime").innerHTML=
+        "休憩 "+breakMin+"分 控除済";
+}
+</script>
+
 </body>
 </html>
