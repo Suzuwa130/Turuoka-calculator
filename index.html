@@ -92,7 +92,7 @@ input{
 
 .error{
     color:#d32f2f;
-    font-size:30px;
+    font-size:24px;
     font-weight:bold;
 }
 
@@ -138,21 +138,20 @@ function setRole(role){
 
     let start = "";
 
-    if(role==="toban"){
-        start="08:30";
+    if(role === "toban"){
+        start = "08:30";
     }
 
-    if(role==="sub"){
-        start="08:45";
+    if(role === "sub"){
+        start = "08:45";
     }
 
-    if(role==="normal"){
-        start="09:15";
+    if(role === "normal"){
+        start = "09:15";
     }
 
     document.getElementById("startTime").value = start;
-
-    calculate();
+    clearResult();
 }
 
 function setCurrentTime(){
@@ -168,10 +167,18 @@ function setCurrentTime(){
     document.getElementById("startTime").value =
         hh + ":" + mm;
 
-    calculate();
+    clearResult();
 }
 
-  function formatAndCalculate(){
+function clearResult(){
+
+    document.getElementById("endTime").value = "";
+    document.getElementById("worktime").innerHTML =
+        "退勤時間を入力してください";
+    document.getElementById("breaktime").innerHTML = "";
+}
+
+function formatAndCalculate(){
 
     let value =
         document.getElementById("endTime").value;
@@ -182,39 +189,39 @@ function setCurrentTime(){
         value = value.substring(0,4);
     }
 
-    if(value.length === 4){
-
-        const hh =
-            parseInt(value.substring(0,2));
-
-        const mm =
-            parseInt(value.substring(2,4));
-
-        if(hh <= 23 && mm <= 59){
-
-            document.getElementById("endTime").value =
-                value.substring(0,2) +
-                ":" +
-                value.substring(2,4);
-
-            calculate();
-
-        }else{
-
-            document.getElementById("worktime").innerHTML =
-                '<span class="error">入力できる時間は0000～2359です</span>';
-
-            document.getElementById("breaktime").innerHTML =
-                "";
-        }
-    }
-}  
-
-    }else{
-
-        calculate();
+    if(value.length < 4){
+        document.getElementById("endTime").value = value;
+        return;
     }
 
+    const hh =
+        parseInt(value.substring(0,2));
+
+    const mm =
+        parseInt(value.substring(2,4));
+
+    if(
+        isNaN(hh) ||
+        isNaN(mm) ||
+        hh > 23 ||
+        mm > 59
+    ){
+
+        document.getElementById("worktime").innerHTML =
+            '<span class="error">入力できる時間は0000～2359です</span>';
+
+        document.getElementById("breaktime").innerHTML =
+            "";
+
+        return;
+    }
+
+    document.getElementById("endTime").value =
+        value.substring(0,2) +
+        ":" +
+        value.substring(2,4);
+
+    calculate();
 }
 
 function calculate(){
@@ -228,34 +235,13 @@ function calculate(){
     if(!start){
 
         document.getElementById("worktime").innerHTML =
-            '<span class="error">当番・サブ・通常・現在時刻を選択してください</span>';
+        '<span class="error">当番・サブ・通常・現在時刻を選択してください</span>';
 
-        document.getElementById("breaktime").innerHTML =
-            "";
-
+        document.getElementById("breaktime").innerHTML = "";
         return;
     }
 
-    if(end.length === 0){
-
-        document.getElementById("worktime").innerHTML =
-            "退勤時間を入力してください";
-
-        document.getElementById("breaktime").innerHTML =
-            "";
-
-        return;
-    }
-
-    if(end.length !== 5)
-    {
-
-        document.getElementById("worktime").innerHTML =
-            '<span class="error">退勤時間は1500のように4桁で入力してください</span>';
-
-        document.getElementById("breaktime").innerHTML =
-            "";
-
+    if(!end){
         return;
     }
 
@@ -270,22 +256,6 @@ function calculate(){
 
     const em =
         parseInt(end.substring(3,5));
-
-    if(
-        isNaN(eh) ||
-        isNaN(em) ||
-        eh > 23 ||
-        em > 59
-    ){
-
-        document.getElementById("worktime").innerHTML =
-            '<span class="error">入力できる時間は0000～2359です</span>';
-
-        document.getElementById("breaktime").innerHTML =
-            "";
-
-        return;
-    }
 
     let startMin =
         sh * 60 + sm;
@@ -304,8 +274,7 @@ function calculate(){
 
     if(total > 480){
         breakMin = 60;
-    }
-    else if(total > 360){
+    }else if(total > 360){
         breakMin = 45;
     }
 
@@ -319,15 +288,12 @@ function calculate(){
         workMin % 60;
 
     document.getElementById("worktime").innerHTML =
-        hour +
-        "時間" +
+        hour + "時間" +
         String(minute).padStart(2,"0") +
         "分";
 
     document.getElementById("breaktime").innerHTML =
-        "休憩 " +
-        breakMin +
-        "分 控除済";
+        "休憩 " + breakMin + "分 控除済";
 }
 
 </script>
